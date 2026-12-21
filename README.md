@@ -2,8 +2,9 @@
 
 > 把數位影像處理課程學到的點運算、色彩空間、卷積濾波、直方圖、幾何轉換、影像品質評估與壓縮，整合成一個**打開網址就能用**的互動工具。
 
-**▶ 執行網址：** https://koraqq-image-processing-lab.streamlit.app
-**📂 GitHub：** https://github.com/Koraqq/image-processing-lab
+**執行網址：** https://koraqq-image-processing-lab.streamlit.app
+
+**GitHub：** https://github.com/Koraqq/image-processing-lab
 
 > 首次開啟若看到「This app has gone to sleep」，按下 **Yes, get this app back up!** 等候約 30 秒即可（Streamlit 免費方案閒置會休眠）。
 
