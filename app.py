@@ -78,7 +78,7 @@ def show_pair(before, after, cap_before="處理前", cap_after="處理後", key=
 def metric_row(ref, out, extra: dict | None = None):
     cols = st.columns(3 + (len(extra) if extra else 0))
     p = ip.psnr(ref, out)
-    cols[0].metric("PSNR", "∞（完全相同）" if np.isinf(p) else f"{p:.2f} dB")
+    cols[0].metric("PSNR", "∞" if np.isinf(p) else f"{p:.2f} dB")
     cols[1].metric("SSIM", f"{ip.ssim(ref, out):.4f}")
     cols[2].metric("MSE", f"{ip.mse(ref, out):.2f}")
     if extra:
@@ -106,11 +106,11 @@ def compare_impl(own, builtin, t_own, t_builtin, label_builtin):
     maxdiff = int(np.abs(own_u8.astype(int) - bi_u8.astype(int)).max())
     with st.expander(f"🔍 手刻實作 vs 內建函式（{label_builtin}）比較", expanded=False):
         c = st.columns(4)
-        c[0].metric("兩者 PSNR", "∞（完全一致）" if np.isinf(p) else f"{p:.2f} dB")
+        c[0].metric("兩者 PSNR", "∞" if np.isinf(p) else f"{p:.2f} dB")
         c[1].metric("最大像素差", f"{maxdiff}")
         c[2].metric("手刻耗時", f"{t_own*1000:.1f} ms")
         c[3].metric("內建耗時", f"{t_builtin*1000:.1f} ms")
-        st.caption("PSNR 為 ∞ 或 > 50 dB 代表手刻的結果與 OpenCV 幾乎相同，驗證實作正確；"
+        st.caption("PSNR 為 ∞（完全一致）或 > 50 dB 代表手刻的結果與 OpenCV 幾乎相同，驗證實作正確；"
                    "內建函式通常較快，因為是以 C++ / SIMD 最佳化。")
 
 
@@ -493,7 +493,7 @@ with tabs[5]:
         bits = c[0].slider("每像素位元數 (bits/pixel)", 1, 8, 3)
         dither = c[1].checkbox("加入抖動 Dithering", help="量化前加 ±Δ/2 均勻雜訊，解碼後再減掉，可打散假輪廓")
         out = ip.pcm_quantize(gray, bits, dither)
-        st.latex(r"\Delta=\frac{256}{2^{b}},\qquad \hat f=\left(\left\lfloor \frac{f}{\Delta}\right\rfloor+\tfrac12\right)\Delta")
+        st.latex(r"\Delta=\frac{256}{2^{b}},\qquad q=\left\lfloor \frac{f}{\Delta}\right\rfloor,\qquad \hat f=q\Delta+\frac{\Delta-1}{2}")
         show_pair(gray, out, "原圖（8 bits）", f"量化為 {bits} bits（{2**bits} 階）", key="dl6a", fname=f"pcm_{bits}bit.png")
         metric_row(gray, out, {"壓縮比": f"{8/bits:.1f} : 1"})
         st.caption("bit 數越少，平滑漸層區越容易出現一圈圈的**假輪廓（false contour）**。")

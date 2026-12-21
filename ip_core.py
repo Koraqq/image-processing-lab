@@ -322,7 +322,8 @@ def pcm_quantize(gray, bits: int, dither: bool = False, seed: int = 0):
         noise = rng.uniform(-step / 2, step / 2, gray.shape)
     q = np.floor((f + noise) / step)
     q = np.clip(q, 0, L - 1)
-    rec = (q + 0.5) * step - noise
+    # 還原為整數區間 [qΔ, qΔ+Δ−1] 的中點；Δ=1（8 bits）時剛好無失真
+    rec = q * step + (step - 1) / 2 - noise
     return clip_u8(rec)
 
 
